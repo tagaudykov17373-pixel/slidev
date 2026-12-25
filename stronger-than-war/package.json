@@ -1,0 +1,23 @@
+{
+  "name": "stronger-than-war",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.22.0"
+  },
+  "scripts": {
+    "dev": "slidev --remote",
+    "build": "slidev build --base ./",
+    "assets": "node scripts/assets.mjs",
+    "check": "node scripts/check.mjs",
+    "preview": "slidev --open"
+  },
+  "dependencies": {
+    "@slidev/cli": "^53.0.0",
+    "@slidev/theme-default": "^0.25.0",
+    "gsap": "3.13.0",
+    "three": "0.180.0",
+    "vue": "^3.5.0"
+  }
+}

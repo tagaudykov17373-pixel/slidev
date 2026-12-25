@@ -1,0 +1,5 @@
+import {mkdir,writeFile} from 'node:fs/promises'
+const folder=new URL('../public/archive/',import.meta.url)
+await mkdir(folder,{recursive:true})
+const ids=[['crimea','2001699630'],['camp','2001697675']]
+for(const [name,id] of ids){try{const r=await fetch('https://www.loc.gov/item/'+id+'/?fo=json',{signal:AbortSignal.timeout(25000)});if(!r.ok)throw Error('catalog '+r.status);const j=await r.json();const images=(j.resources||[]).flatMap(x=>(x.files||[]).flat(2)).filter(x=>x?.mimetype==='image/jpeg'&&x.url).sort((a,b)=>(b.width||0)-(a.width||0));if(!images.length)throw Error('no JPEG');const url=new URL(images[0].url);if(url.protocol!=='https:'||!url.hostname.endsWith('.loc.gov'))throw Error('unexpected asset host');const img=await fetch(url,{signal:AbortSignal.timeout(25000)});if(!img.ok)throw Error('image '+img.status);const bytes=Buffer.from(await img.arrayBuffer());if(bytes[0]!==255||bytes[1]!==216)throw Error('invalid JPEG');await writeFile(new URL(name+'.jpg',folder),bytes);console.log(name,bytes.length)}catch(e){console.warn(name+': '+e.message+'; slide retains fallback');process.exitCode=1}}
