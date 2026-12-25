@@ -11,6 +11,7 @@ const root = ref(null), field = ref(null), missing = ref(false)
 const reduce = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 let renderer, scene, camera, material, particles, raf, anim, resize, start, generation=0
 const pad = n=>String(n).padStart(2,'0')
+const titleSize = computed(()=>{const n=Math.max(...s.value.title.split('\n').map(l=>l.length)); const w=s.value.kind==='hero'?850:s.value.kind==='final'?910:660;const max=s.value.kind==='hero'?140:s.value.kind==='final'?106:s.value.kind==='date'?112:70;return Math.min(max,Math.floor(w/(Math.max(1,n)*.65)))+'px'})
 const photo = computed(()=>s.value.photo ? import.meta.env.BASE_URL+'archive/'+s.value.photo+'.jpg' : '')
 function stop(){
   generation++; cancelAnimationFrame(raf); anim?.kill(); anim=null
@@ -70,7 +71,7 @@ function reset(){root.value?.style.setProperty('--mx','0px');root.value?.style.s
     <div v-else-if="['diagram','modern','count','principles'].includes(s.kind)" class="visual item-panel"><div v-for="(item,i) in s.items" :key="item" class="reveal item"><b>{{pad(i+1)}}</b><span>{{item}}</span><i></i></div></div>
     <main class="copy">
       <div class="reveal chapter"><i></i>{{s.chapter}} <span v-if="s.year && !['hero','final'].includes(s.kind)"> / {{s.year}}</span></div>
-      <h1><span v-for="(line,i) in s.title.split('\n')" :key="i" class="headline">{{line}}</span></h1>
+      <h1 :style="{fontSize:titleSize}"><span v-for="(line,i) in s.title.split('\n')" :key="i" class="headline">{{line}}</span></h1>
       <p class="reveal sub">{{s.sub}}</p>
       <div v-if="s.tag" class="reveal tag">{{s.tag}}</div>
       <div v-if="s.note" class="reveal note">{{s.note}}</div>
